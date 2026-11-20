@@ -30,16 +30,16 @@ const PRODUCTS = [
     priceWas: 10,
     priceNote: "Net weight: 200 g",
     unit: "pack",
-    description: "Made with dates, figs, almonds, cashews, walnuts and a blend of flax, pumpkin, sesame and sunflower seeds. Handmade in small batches for a rich, fruity and nutty taste.",
+    description: "Made with dates, figs, almonds, cashews and a blend of flax, pumpkin, sesame and sunflower seeds. Handmade in small batches for a rich, fruity and nutty taste.",
       benefits: [
     "🤲 Handmade in small batches",
     "✓ Made with dates & figs",
-    "✓ Almonds, cashews & walnuts",
+    "✓ Almonds & cashews",
     "✓ Four-seed blend"
   ],
-ingredients: '<span class="ingredients-inline">Dates (47.85%), Figs (Figs, Preservative: Potassium Sorbate) (9.57%), <strong>ALMONDS</strong> (7.66%), Flax Seeds (6.22%), Pumpkin Seeds (6.22%), <strong>SESAME</strong> Seeds (6.22%), Sunflower Seeds (6.22%), <strong>CASHEWS</strong> (5.74%), <strong>WALNUTS</strong> (3.83%), Cardamom (0.48%).</span>',
+ingredients: '<span class="ingredients-inline">Dates (47.85%), Partially Rehydrated Figs (Figs, Preservative: Potassium Sorbate) (9.57%), <strong>ALMONDS</strong> (7.66%), Flax Seeds (7.18%), Pumpkin Seeds (7.18%), <strong>SESAME</strong> Seeds (7.18%), Sunflower Seeds (7.18%), <strong>CASHEWS</strong> (5.74%), Cardamom (0.48%).</span>',
 
-  nutrition: "Typical values per 100 g: Energy 1813 kJ / 434 kcal | Fat 22 g (of which saturates 3.0 g) | Carbohydrate 45 g (of which sugars 37 g) | Fibre 8.5 g | Protein 9.6 g | Salt 0.09 g",
+  nutrition: "Typical values per 100 g: Energy 1792 kJ / 429 kcal | Fat 21 g (of which saturates 3.0 g) | Carbohydrate 45.3 g (of which sugars 37.0 g) | Fibre 8.8 g | Protein 9.9 g | Salt 0.09 g",
 
     extraNote:
     "<strong>Allergy advice:</strong> For allergens, see ingredients in <strong>bold</strong>."
@@ -90,24 +90,7 @@ benefits: [
     extraNote: ""
   },
 
-  {
-    id: "protein-bars",
-    imageBase: "images/protein-bar",
-    emoji: "💪",
-    badge: "SALE",
-    name: "Protein Bars",
-    tagline: "Clean protein for workouts & recovery — no junk, just results",
-    priceNow: 10,
-    priceWas: 15,
-    priceNote: "5 bars per pack · Special Price for Weekly Subscription",
-    unit: "pack (5 bars)",
-    description: "High-protein bars made with real ingredients — no refined sugar, no additives. Designed for post-workout recovery and daily protein intake. Tastes like a treat, fuels like a supplement.",
-    benefits: ["💪 ~10-11g protein per bar", "🏋️ Perfect post-workout recovery", "🚫 No refined sugar or additives", "🌱 Real, whole food ingredients"],
-    ingredients: "Whey Protein (Milk), Crunchy Peanut Butter, Oats, Dates, Honey, Mixed Seeds (Flax, Pumpkin, Sunflower, Melon), Chia Seeds, Cocoa Powder, Mixed Nuts (Almonds, Cashews, Walnuts), Almond Milk.",
-    nutrition: null,
-    extraNote: "Approx. 10–11g protein per bar"
-  },
-
+  
   {
     id: "golden-pinni",
     imageBase: "images/golden-pinni",
