@@ -131,10 +131,12 @@ function buildCardHTML(p, images) {
           <summary>📋 Description</summary>
           <div class="pdd"><p>${p.description}</p></div>
         </details>
+                ${p.ingredients ? `
         <details class="pd">
-          <summary>🌿 Ingredients</summary>
+          <summary>Ingredients</summary>
           <div class="pdd"><p>${p.ingredients}</p></div>
         </details>
+        ` : ''}
         ${p.nutrition ? `
         <details class="pd">
           <summary>📊 Nutrition</summary>

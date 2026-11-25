@@ -193,16 +193,39 @@ function renderCart() {
   const pricing = getCartPricing();
   const grandTotal = pricing.total;
 
-  const FREE_DELIVERY_THRESHOLD = 40;
-  const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - pricing.subtotal);
-  const progress = Math.min(100, (pricing.subtotal / FREE_DELIVERY_THRESHOLD) * 100);
 
-  const deliveryBar = remaining > 0
-    ? `<div class="dbar-wrap">
-         <div class="dbar-msg">Add <strong>£${remaining.toFixed(2)}</strong> more for free UK delivery 🚚</div>
-         <div class="dbar-track"><div class="dbar-fill" style="width:${progress}%"></div></div>
-       </div>`
-    : `<div class="dbar-wrap dbar-done">🎉 You've unlocked <strong>free UK delivery!</strong></div>`;
+  const hasHamper = cart.some(function(item) {
+  return item.id === "christmas-hamper";
+});
+
+const deliveryBar = hasHamper
+  ? `
+    <div class="dbar-wrap">
+      <div class="dbar-msg">
+        Hamper delivery is charged separately, including Milton Keynes.
+        Free-delivery thresholds do not apply to this order.
+        The delivery charge will be shown in Stripe before payment.
+        Pickup is free.
+      </div>
+    </div>
+  `
+  : `
+    <div class="dbar-wrap">
+      <div class="dbar-msg">
+        Delivery: MK £1.99, free on orders of £20 or more.
+        Outside MK £3.99, free on orders of £40 or more.
+        Thresholds apply after discounts.
+        Pickup is free.
+        Any delivery charge will be shown in Stripe before payment.
+      </div>
+    </div>
+  `;
+
+
+
+
+
+
 
   list.innerHTML =
     rows +
@@ -210,7 +233,7 @@ function renderCart() {
     (appliedDiscount
       ? `<div class="ctotal" style="color:#2d5a27;">Discount (${appliedDiscount.code}): <strong>-£${pricing.discountAmount.toFixed(2)}</strong></div>`
       : '') +
-    `<div class="ctotal">Total: <strong>£${grandTotal.toFixed(2)}</strong></div>`;
+    `<div class="ctotal">Items total, excluding delivery: <strong>£${grandTotal.toFixed(2)}</strong></div>`;
 }
 
 /* ---------- Cart Count Badge ---------- */
@@ -283,12 +306,13 @@ function validateAndCheckout() {
   const v = getFormValues();
   if (!validateForm(v)) return;
 
-  const items = cart.map(i => ({
-    name:  i.name,
-    qty:   i.qty,
-    label: i.qty + ' ' + i.unit,
-    price: calculatePrice(i.id, i.qty, i.priceNow)
-  }));
+const items = cart.map(i => ({
+  id:    i.id,
+  name:  i.name,
+  qty:   i.qty,
+  label: i.qty + ' ' + i.unit,
+  price: calculatePrice(i.id, i.qty, i.priceNow)
+}));
 
   const pricing = getCartPricing();
   const total = pricing.total;
@@ -328,25 +352,91 @@ function validateAndCheckout() {
 /* ---------- WhatsApp Order ---------- */
 
 function validateAndWhatsApp() {
+  if (!hamperPriceIsReady()) return;
+
   const v = getFormValues();
   if (!validateForm(v)) return;
 
-  const itemsStr = cart.map(i => i.qty + 'x ' + i.name).join('%0A');
   const pricing = getCartPricing();
-  const total = pricing.total.toFixed(2);
 
-  const msg = 'Hi! New order from ' + v.n
-    + '%0A%0A' + itemsStr
-    + (appliedDiscount ? '%0A%0ADiscount code: ' + appliedDiscount.code : '')
-    + (appliedDiscount ? '%0ADiscount amount: £' + pricing.discountAmount.toFixed(2) : '')
-    + '%0A%0ATotal: £' + total
-    + '%0APhone: +44'  + v.ph
-    + '%0APostcode: '  + v.pc
-    + '%0AAddress: '   + encodeURIComponent(v.ad);
+  const containsHamper = cart.some(function(item) {
+    return item.id === "christmas-hamper";
+  });
 
-  window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + msg, '_blank');
+  const deliveryNote =
+    v.dm === "pickup"
+      ? "Pickup: free."
+      : containsHamper
+        ? "Hamper delivery is charged separately, including MK. Please confirm the delivery fee and final total."
+        : "Delivery: MK £1.99 under £20, otherwise free. Outside MK £3.99 under £40, otherwise free. Thresholds apply after discounts. Please confirm the final total.";
+
+  const lines = [
+    "Hi! New order from " + v.n,
+    "",
+    ...cart.map(function(item) {
+      return item.qty + " x " + item.name;
+    }),
+    "",
+    "Items subtotal: £" + pricing.subtotal.toFixed(2),
+    ...(appliedDiscount
+      ? [
+          "Discount code: " + appliedDiscount.code,
+          "Discount: -£" + pricing.discountAmount.toFixed(2)
+        ]
+      : []),
+    "Items total, excluding delivery: £" + pricing.total.toFixed(2),
+    "Delivery method: " + v.dm,
+    deliveryNote,
+    "",
+    "Phone: +44" + v.ph,
+    "Email: " + v.e,
+    "Postcode: " + v.pc,
+    "Address: " + v.ad,
+    ...(v.nt ? ["Order notes: " + v.nt] : [])
+  ];
+
+  window.open(
+    "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(lines.join("\n")),
+    "_blank"
+  );
 }
 
 document.addEventListener('DOMContentLoaded', function () {
   loadApprovedDiscountCodes();
 });
+
+/* Block hamper checkout if its selling price is not configured. */
+
+function hamperPriceIsReady() {
+  const containsHamper = cart.some(function(item) {
+    return item.id === "christmas-hamper";
+  });
+
+  if (!containsHamper) return true;
+
+  const hamper = PRODUCTS.find(function(product) {
+    return product.id === "christmas-hamper";
+  });
+
+  if (
+    !hamper ||
+    typeof hamper.priceNow !== "number" ||
+    !Number.isFinite(hamper.priceNow) ||
+    hamper.priceNow <= 0
+  ) {
+    alert(
+      "This hamper is not available to order yet. Please contact EarthGrit."
+    );
+    return false;
+  }
+
+  return true;
+}
+
+const originalValidateAndCheckout = validateAndCheckout;
+
+validateAndCheckout = function() {
+  if (!hamperPriceIsReady()) return;
+  return originalValidateAndCheckout();
+};

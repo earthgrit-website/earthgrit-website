@@ -112,3 +112,37 @@ ingredients: '<span class="ingredients-inline">Atta (<strong>WHEAT</strong> Flou
   }
 
 ];
+
+
+
+/* Christmas hamper */
+
+PRODUCTS.push({
+  id: "christmas-hamper",
+  imageBase: "images/christmas-hamper",
+  badge: "CHRISTMAS",
+  name: "Christmas Gift Hamper",
+  tagline: "An EarthGrit gift for the festive season",
+
+  priceWas: 35.99,
+  priceNow: 30.99,
+
+  priceNote: "Per hamper · delivery charged separately",
+  unit: "hamper",
+
+  description: `
+    What’s Inside?<br>
+    Christmas Gift<br>
+    Christmas Greeting Card<br>
+    Nutty Balls<br>
+    Energy Bites<br>
+    Golden Pinni<br>
+    Roasted Nuts<br>
+    Crunchy Munch Pops
+  `,
+
+
+
+  extraNote:
+    "Delivery is charged separately, including Milton Keynes. Free-delivery thresholds do not apply to orders containing this hamper. Pickup is free."
+});
