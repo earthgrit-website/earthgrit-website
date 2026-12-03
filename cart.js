@@ -116,20 +116,39 @@ function getCartSubtotal() {
   }, 0);
 }
 
+function getCartOfferDiscount(subtotal) {
+  if (!isCartOfferLive()) return 0;
+  if (subtotal <= CART_OFFER.minSpend) return 0;
+
+  var eligible = cart.reduce(function(sum, item) {
+    if (CART_OFFER.excludeProductIds.indexOf(item.id) !== -1) return sum;
+    return sum + calculatePrice(item.id, item.qty, item.priceNow);
+  }, 0);
+
+  return eligible * (CART_OFFER.percent / 100);
+}
+
+
 function getDiscountAmount(subtotal) {
-  if (!appliedDiscount) return 0;
-  return subtotal * (appliedDiscount.discountPercent / 100);
+  var codeDiscount = appliedDiscount
+    ? subtotal * (appliedDiscount.discountPercent / 100)
+    : 0;
+  return Math.max(codeDiscount, getCartOfferDiscount(subtotal));
 }
 
 function getCartPricing() {
   var subtotal = getCartSubtotal();
-  var discountAmount = getDiscountAmount(subtotal);
-  var total = subtotal - discountAmount;
+  var offerDiscount = getCartOfferDiscount(subtotal);
+  var codeDiscount = appliedDiscount
+    ? subtotal * (appliedDiscount.discountPercent / 100)
+    : 0;
+  var discountAmount = Math.max(offerDiscount, codeDiscount);
 
   return {
     subtotal: subtotal,
     discountAmount: discountAmount,
-    total: total
+    offerApplied: offerDiscount > 0 && offerDiscount >= codeDiscount,
+    total: subtotal - discountAmount
   };
 }
 
@@ -193,48 +212,55 @@ function renderCart() {
   const pricing = getCartPricing();
   const grandTotal = pricing.total;
 
-
   const hasHamper = cart.some(function(item) {
-  return item.id === "christmas-hamper";
-});
+    return item.id === "christmas-hamper";
+  });
 
-const deliveryBar = hasHamper
-  ? `
-    <div class="dbar-wrap">
-      <div class="dbar-msg">
-        Hamper delivery is charged separately, including Milton Keynes.
-        Free-delivery thresholds do not apply to this order.
-        The delivery charge will be shown in Stripe before payment.
-        Pickup is free.
+  const deliveryBar = hasHamper
+    ? `
+      <div class="dbar-wrap">
+        <div class="dbar-msg">
+          Hamper delivery is charged separately, including Milton Keynes.
+          Free-delivery thresholds do not apply to this order.
+          The delivery charge will be shown in Stripe before payment.
+          Pickup is free.
+        </div>
       </div>
-    </div>
-  `
-  : `
-    <div class="dbar-wrap">
-      <div class="dbar-msg">
-        Delivery: MK £1.99, free on orders of £20 or more.
-        Outside MK £3.99, free on orders of £40 or more.
-        Thresholds apply after discounts.
-        Pickup is free.
-        Any delivery charge will be shown in Stripe before payment.
+    `
+    : `
+      <div class="dbar-wrap">
+        <div class="dbar-msg">
+          Delivery: MK £1.99, free on orders of £20 or more.
+          Outside MK £3.99, free on orders of £40 or more.
+          Thresholds apply after discounts.
+          Pickup is free.
+          Any delivery charge will be shown in Stripe before payment.
+        </div>
       </div>
-    </div>
-  `;
+    `;
 
+   const offerBar = isCartOfferLive()
+    ? (pricing.subtotal > CART_OFFER.minSpend
+        ? `<div class="dbar-wrap dbar-done">🎉 ${CART_OFFER.label} applied!</div>`
+        : `<div class="dbar-wrap"><div class="dbar-msg">Spend <strong>£${(CART_OFFER.minSpend - pricing.subtotal + 0.01).toFixed(2)}</strong> more for ${CART_OFFER.percent}% off your order 🎁</div></div>`)
+    : '';
 
-
-
-
-
+  const discountRow = pricing.discountAmount > 0
+    ? `<div class="ctotal" style="color:#2d5a27;">${
+        pricing.offerApplied
+          ? CART_OFFER.label
+          : 'Discount (' + appliedDiscount.code + ')'
+      }: <strong>-£${pricing.discountAmount.toFixed(2)}</strong></div>`
+    : '';
 
   list.innerHTML =
     rows +
+    offerBar +
     deliveryBar +
-    (appliedDiscount
-      ? `<div class="ctotal" style="color:#2d5a27;">Discount (${appliedDiscount.code}): <strong>-£${pricing.discountAmount.toFixed(2)}</strong></div>`
-      : '') +
+    discountRow +
     `<div class="ctotal">Items total, excluding delivery: <strong>£${grandTotal.toFixed(2)}</strong></div>`;
 }
+
 
 /* ---------- Cart Count Badge ---------- */
 
