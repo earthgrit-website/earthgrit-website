@@ -63,9 +63,9 @@ benefits: [
   "🌰 Made with nuts & seeds",
   "✨ Rich, nutty & gently spiced"
 ],
-   ingredients: '<span class="ingredients-inline">Whole <strong>WHEAT</strong> Flour (36.43%), Jaggery Powder (17.48%), Ghee (<strong>MILK</strong>) (16.39%), <strong>WHEAT</strong> Semolina (8.96%), <strong>ALMONDS</strong> (3.93%), <strong>CASHEWS</strong> (2.91%), <strong>WALNUTS</strong> (2.91%), Raisins (2.91%), Flax Seeds (1.78%), Pumpkin Seeds (1.78%), Sunflower Seeds (1.78%), <strong>SESAME</strong> Seeds (1.78%), Fox Nuts (0.44%), Cardamom (0.33%), Edible Gum (0.22%).</span>',
+   ingredients: '<span class="ingredients-inline">Whole <strong>WHEAT</strong> Flour (37.52%), Jaggery Powder (18.00%), Ghee (<strong>MILK</strong>) (16.88%), <strong>WHEAT</strong> Semolina (9.23%), <strong>ALMONDS</strong> (4.05%), <strong>CASHEWS</strong> (3.00%), Raisins (3.00%), Flax Seeds (1.83%), Pumpkin Seeds (1.83%), Sunflower Seeds (1.83%), <strong>SESAME</strong> Seeds (1.83%), Fox Nuts (0.45%), Cardamom (0.34%), Edible Gum (0.23%).</span>',
 
-    nutrition: "Typical values per 100 g: Energy 2035 kJ / 487 kcal | Fat 26.2 g (of which saturates 11.0 g) | Carbohydrate 50.1 g (of which sugars 18.8 g) | Fibre 6.1 g | Protein 9.8 g | Salt 0.08 g",
+    nutrition: "Typical values per 100 g: Energy 2013 kJ / 482 kcal | Fat 25.0 g (of which saturates 11.1 g) | Carbohydrate 51.2 g (of which sugars 19.3 g) | Fibre 6.1 g | Protein 9.6 g | Salt 0.08 g",
 
     extraNote:
     "<strong>Allergy advice:</strong> For allergens, see ingredients in <strong>bold</strong>."
