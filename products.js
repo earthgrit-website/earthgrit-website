@@ -100,7 +100,7 @@ benefits: [
     tagline: "Traditional Punjabi Sweet made with Wheat, Nuts & Jaggery",
     priceNow: 7,
     priceWas: 9,
-    priceNote: "180g per pack",
+    priceNote: "200g per pack",
     unit: "pack",
     description: "Traditional Wheat & Nut Sweet with Jaggery & Ghee",
 
